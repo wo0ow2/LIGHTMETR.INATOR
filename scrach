@@ -1,0 +1,56 @@
+#include <GyverOLED.h>
+GyverOLED<SSD1306_128x64, OLED_BUFFER> oled;
+int history[128];
+int MAX = 0;
+int MIN = 1023;
+const int BUTN = digitalRead(3);
+void setup() {
+  // put your setup code here, to run once:
+  pinMode(3, INPUT_PULLUP);
+oled.init();
+for (int i = 0; i < 128; i++){
+  history[i] = 63;
+}
+}
+
+void loop() {
+  // put your main code here, to run repeatedly:
+  
+ int light = analogRead(A0);
+ int y = map(light, 0, 1023, 63, 18);
+
+  for (int i = 0; i < 127; i++){
+    history[i] = history[i+1];
+  }
+  history[127] = y;
+  oled.clear();
+
+  oled.setCursor(0, 0);
+  oled.setScale(1);
+  oled.print("LIGHT_METER.: ");
+  oled.print(light);
+if ( light > MAX ){
+  MAX = light;
+}
+if ( light < MIN ){
+  MIN = light;
+}
+
+oled.setCursor(0, 2);
+  oled.setScale(1);
+  oled.print("MAX: ");
+  oled.print(MAX);
+  oled.print("MIN: ");
+  oled.print(MIN);
+  
+  for (int i = 0; i < 127; i++){
+    oled.line(i, history[i], i + 1, history[i+1]);
+  }
+  if ( BUTN == LOW){
+  MAX = 0;
+  MIN = 1023;
+  delay(100);
+}
+  oled.update();
+  delay(30);
+}
